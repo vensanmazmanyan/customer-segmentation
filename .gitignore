@@ -1,0 +1,11 @@
+# generated data
+data/df_clean.csv
+
+# python / jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+
+# os
+.DS_Store
+._*

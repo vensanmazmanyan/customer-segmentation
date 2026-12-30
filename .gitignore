@@ -1,5 +1,9 @@
 # generated data
 data/df_clean.csv
+data/segments.csv
+data/warehouse.duckdb*
+.scrapy/
+.pytest_cache/
 figures/umap_kmeans_clusters.html
 
 # python / jupyter

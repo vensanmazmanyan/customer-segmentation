@@ -8,3 +8,5 @@ seaborn
 plotly
 jupyterlab
 ipympl
+scrapy>=2.13
+duckdb

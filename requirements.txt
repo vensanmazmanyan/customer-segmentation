@@ -6,6 +6,5 @@ umap-learn
 matplotlib
 seaborn
 plotly
-openpyxl
 jupyterlab
 ipympl

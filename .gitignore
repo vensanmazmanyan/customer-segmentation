@@ -1,5 +1,6 @@
 # generated data
 data/df_clean.csv
+figures/umap_kmeans_clusters.html
 
 # python / jupyter
 __pycache__/

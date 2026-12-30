@@ -1,61 +1,85 @@
 # Credit Card Customer Segmentation
 
-Unsupervised segmentation of 8,950 credit-card customers into 4 behavioral clusters using K-Means and UMAP, with targeted marketing recommendations per segment.
+Data-driven segmentation of 8,950 credit-card customers into four behavioral groups, with a recommended action for each group.
 
 **Stack:** Python · Pandas · Scikit-Learn · UMAP · Plotly · Seaborn
 
-## Problem
+## Key results
 
-A credit-card provider wants to target customers by actual usage behavior instead of one-size-fits-all campaigns. Which distinct behavioral groups exist in the customer base, and how should each be addressed?
+| Segment | Customers | Dominant behavior | Recommended action |
+|---------|-----------|------------------|--------------------|
+| **Low activity** | 3,988 (45 %) | Rare and small purchases, lowest credit limit | Activation campaigns |
+| **Regular small buyers** | 3,367 (38 %) | Purchases almost every month, often in installments, moderate amounts | Installment offers, wide product variety across price points |
+| **Cash-advance users** | 1,186 (13 %) | High and frequent cash advances, highest balance, rarely pay in full | Credit products and repayment offers |
+| **High spenders** | 409 (5 %) | By far the highest purchases (about 7,700 on average) and payments, highest credit limit | Loyalty and premium offers |
+
+![Segment profiles](figures/cluster_feature_contributions.png)
+
+*Standardized feature means per segment (0 = average customer). Clusters 0 to 3 follow the order of the table.*
+
+## Use case
+
+One-size-fits-all campaigns ignore how differently customers use their cards. This project groups customers by actual usage, so that marketing, credit products and customer retention can address each group separately.
 
 ## Data
 
-Anonymized usage data for 8,950 customers with 17 features: balance, purchase types and frequencies, cash advances, credit limit, payment behavior, and tenure. 313 incomplete entries removed during cleaning.
+Public, anonymized dataset with 8,950 customers and 17 features: balance, purchase types and frequencies, cash advances, credit limit, payment behavior and tenure.
 
-## Method
+All customers are kept. Of the 314 with a missing value, 240 made no payment at all, so their minimum payment is set to 0. The remaining gaps (73 minimum payments, 1 credit limit) are filled with the median. The customer ID serves as an identifier only and is never used as a feature.
 
-1. **EDA & cleaning** (`01_explore_clean.ipynb`) — NaN handling, distribution analysis per feature, correlation heatmap. Strongest relationships: purchases ↔ purchase frequency ↔ full-payment ratio.
+## Approach
 
-   ![Correlation heatmap](figures/correlation_heatmap.png)
+### 1. Exploration and cleaning
 
-2. **Cluster count selection** (`02_optimal_k.ipynb`) — features standardized; k chosen via elbow method and silhouette scores → **k = 4**.
+Missing values, distribution of each feature, correlations. Strongest relationships: purchases ↔ one-off purchases (0.92), purchase frequency ↔ installment frequency (0.86), cash-advance frequency ↔ number of cash advances (0.80).
 
-   ![Elbow and silhouette](figures/elbow_silhouette_plot.png)
+![Correlation heatmap](figures/correlation_heatmap.png)
 
-3. **Clustering & projection** (`03_clustering_umap.ipynb`) — K-Means (k=4) on standardized features; UMAP projection to 3D for cluster inspection. Hierarchical clustering (dendrogram), DBSCAN, and t-SNE were evaluated as alternatives; K-Means + UMAP gave the most interpretable segmentation.
+### 2. Number of segments
 
-   ![UMAP clusters](figures/umap.png)
+Elbow method, silhouette score and a stability test on 100 bootstrap samples, all on standardized features.
 
-4. **Interpretation** — per-cluster top-5 feature contributions (standardized means) to characterize each segment.
+![Elbow and silhouette](figures/elbow_silhouette_plot.png)
 
-   ![Feature contributions](figures/cluster_feature_contributions.png)
+| Segments | Silhouette score | Unstable samples* |
+|----------|------------------|-------------------|
+| 3 | 0.25 | 32 % |
+| **4** | **0.20** | **2 %** |
+| 5 | 0.19 | 32 % |
 
-## Results
+*\* Share of bootstrap samples that lead to clearly different groups (adjusted Rand index below 0.8).*
 
-| Segment | Dominant behavior | Recommended action |
-|---------|------------------|--------------------|
-| Frequent buyers | High purchase frequency, one-off and installment purchases | Offer wide product variety across price points |
-| Cash-advance users | High cash-advance amount and frequency, few purchases | Credit products and repayment offers |
-| Low-engagement | Low balance activity and short tenure, pay in full | Activation campaigns |
-| Balance carriers | Active balances but infrequent purchases, low full-payment ratio | Promotions to motivate purchases |
+Three segments separate slightly better, but the solution is not reliable. Four segments are reproducible and separate regular small buyers from inactive customers.
 
-## Repository structure
+### 3. Segmentation
 
-```
-├── data/                 # raw dataset (df_clean.csv is generated by notebook 01)
-├── notebooks/
-│   ├── 01_explore_clean.ipynb
-│   ├── 02_optimal_k.ipynb
-│   └── 03_clustering_umap.ipynb
-├── figures/              # exported charts (incl. per-feature distributions)
-└── requirements.txt
-```
+K-Means on the standardized features. UMAP projects the result to 3D for visual inspection only; the segments do not depend on it.
 
-## Reproduce
+![Segments in the UMAP projection](figures/umap.png)
+
+## Limitations
+
+Customer behavior is a continuum: the silhouette scores are low overall and neighboring segments overlap. The recommended actions are derived from the segment profiles and have not been tested in a campaign.
+
+## Getting started
 
 ```bash
+git clone https://github.com/vensanmazmanyan/customer-segmentation.git
+cd customer-segmentation
 pip install -r requirements.txt
 jupyter lab
 ```
 
-Run the notebooks in order; `01` writes `data/df_clean.csv`, which `02` and `03` consume.
+Run the notebooks in order. The first one writes `data/df_clean.csv`, which the other two read. Random seeds are fixed, and all figures are generated by the notebooks.
+
+## Project structure
+
+```
+├── data/                        # raw dataset
+├── notebooks/
+│   ├── 01_explore_clean.ipynb       # exploration, cleaning
+│   ├── 02_optimal_k.ipynb           # number of segments, stability test
+│   └── 03_clustering_umap.ipynb     # segmentation, profiles, visualization
+├── figures/                     # generated charts
+└── requirements.txt
+```
